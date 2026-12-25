@@ -1,4 +1,5 @@
 import MarkdownIt from 'markdown-it'
+import type { MarkdownIt as MarkdownItInstance } from 'markdown-it'
 // @ts-ignore – no type declarations for markdown-it-footnote
 import footnote from 'markdown-it-footnote'
 // @ts-ignore – no type declarations for markdown-it-task-lists
@@ -6,7 +7,7 @@ import taskLists from 'markdown-it-task-lists'
 // @ts-ignore – no type declarations for markdown-it-anchor
 import anchor from 'markdown-it-anchor'
 
-function obsidianWikilinks(md: MarkdownIt): void {
+function obsidianWikilinks(md: MarkdownItInstance): void {
   md.inline.ruler.before('link', 'wikilink', (state, silent) => {
     const start = state.pos
     if (state.src.slice(start, start + 2) !== '[[') return false
@@ -25,7 +26,7 @@ function obsidianWikilinks(md: MarkdownIt): void {
   })
 }
 
-function obsidianCallouts(md: MarkdownIt): void {
+function obsidianCallouts(md: MarkdownItInstance): void {
   const defaultRender =
     md.renderer.rules.blockquote_open ||
     ((tokens: any[], idx: number, opts: any, env: any, self: any) =>
@@ -45,9 +46,9 @@ function obsidianCallouts(md: MarkdownIt): void {
   }
 }
 
-let cached: MarkdownIt | null = null
+let cached: MarkdownItInstance | null = null
 
-function getMd(): MarkdownIt {
+function getMd(): MarkdownItInstance {
   if (cached) return cached
   const md = new MarkdownIt({
     html: false,
@@ -57,7 +58,7 @@ function getMd(): MarkdownIt {
   })
   md.use(footnote)
   md.use(taskLists, { enabled: false, label: true })
-  md.use(anchor, { permalink: false })
+  md.use(anchor)
   md.use(obsidianWikilinks)
   md.use(obsidianCallouts)
   cached = md
